@@ -1,0 +1,16 @@
+package com.poggymane.vidyo.data.progress
+
+import androidx.room.Dao
+import androidx.room.Query
+import androidx.room.Upsert
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface PlaybackProgressDao {
+
+    @Query("SELECT * FROM playback_progress")
+    fun observeAll(): Flow<List<PlaybackProgress>>
+
+    @Upsert
+    suspend fun upsert(progress: PlaybackProgress)
+}

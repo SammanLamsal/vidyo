@@ -1,0 +1,65 @@
+package com.poggymane.vidyo.ui.recent
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.poggymane.vidyo.R
+import com.poggymane.vidyo.data.thumbnail.VideoThumbnailLoader
+import com.poggymane.vidyo.ui.components.EmptyMessage
+import com.poggymane.vidyo.ui.components.LoadingIndicator
+
+@Composable
+fun RecentScreen(
+    modifier: Modifier = Modifier,
+    viewModel: RecentViewModel = viewModel(factory = RecentViewModel.Factory),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    when (val state = uiState) {
+        RecentUiState.Loading -> LoadingIndicator(modifier = modifier)
+        RecentUiState.NoFolderOpened ->
+            EmptyMessage(text = stringResource(R.string.recent_no_folder), modifier = modifier)
+        is RecentUiState.Loaded -> FolderVideos(
+            state = state,
+            thumbnailLoader = viewModel.thumbnailLoader,
+            modifier = modifier,
+        )
+    }
+}
+
+@Composable
+private fun FolderVideos(
+    state: RecentUiState.Loaded,
+    thumbnailLoader: VideoThumbnailLoader,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier.fillMaxSize()) {
+        Text(
+            text = state.folderName,
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+        )
+        if (state.videos.isEmpty()) {
+            EmptyMessage(text = stringResource(R.string.recent_no_videos))
+        } else {
+            LazyColumn(contentPadding = PaddingValues(bottom = 8.dp)) {
+                items(state.videos, key = { it.video.uri }) { item ->
+                    VideoRow(item = item, thumbnailLoader = thumbnailLoader)
+                }
+            }
+        }
+    }
+}

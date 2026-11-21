@@ -1,0 +1,15 @@
+package com.poggymane.vidyo.data.progress
+
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+
+class PlaybackProgressRepository(private val dao: PlaybackProgressDao) {
+
+    fun observeProgressByUri(): Flow<Map<String, PlaybackProgress>> =
+        dao.observeAll().map { progressList -> progressList.associateBy { it.uri } }
+
+    /** Called by the player when playback stops, so the position can be resumed and shown later. */
+    suspend fun save(uri: String, positionMs: Long, durationMs: Long) {
+        dao.upsert(PlaybackProgress(uri, positionMs, durationMs))
+    }
+}
