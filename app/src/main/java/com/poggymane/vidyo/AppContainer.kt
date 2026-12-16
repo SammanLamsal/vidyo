@@ -8,6 +8,9 @@ import com.poggymane.vidyo.data.progress.PlaybackProgressRepository
 import com.poggymane.vidyo.data.progress.VidyoDatabase
 import com.poggymane.vidyo.data.storage.DocumentTreeRepository
 import com.poggymane.vidyo.data.thumbnail.VideoThumbnailLoader
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 
 /** Creates and holds the app-wide singletons that ViewModels depend on. */
 class AppContainer(context: Context) {
@@ -18,6 +21,9 @@ class AppContainer(context: Context) {
     val preferencesRepository = PreferencesRepository(context)
     val playbackProgressRepository = PlaybackProgressRepository(database.playbackProgressDao())
     val thumbnailLoader = VideoThumbnailLoader(context)
+
+    /** For work that must finish even if the screen that started it goes away. */
+    val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 }
 
 fun CreationExtras.appContainer(): AppContainer =

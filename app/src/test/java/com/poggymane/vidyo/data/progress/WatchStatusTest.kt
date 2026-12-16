@@ -48,4 +48,24 @@ class WatchStatusTest {
     fun `remaining percent rounds up so it never reads zero`() {
         assertEquals(WatchStatus.InProgress(1), watchStatusOf(progress(999), watchedThresholdPercent = 100))
     }
+
+    @Test
+    fun `no saved progress resumes from the beginning`() {
+        assertEquals(0L, resumePositionMs(null, watchedThresholdPercent = 95))
+    }
+
+    @Test
+    fun `in-progress video resumes at its saved position`() {
+        assertEquals(500L, resumePositionMs(progress(500), watchedThresholdPercent = 95))
+    }
+
+    @Test
+    fun `watched video restarts from the beginning`() {
+        assertEquals(0L, resumePositionMs(progress(950), watchedThresholdPercent = 95))
+    }
+
+    @Test
+    fun `unknown duration restarts from the beginning`() {
+        assertEquals(0L, resumePositionMs(progress(positionMs = 500, durationMs = 0), watchedThresholdPercent = 95))
+    }
 }

@@ -23,3 +23,10 @@ fun watchStatusOf(progress: PlaybackProgress?, watchedThresholdPercent: Int): Wa
     // Rounded up so an unfinished video never reads as "0% remaining".
     return WatchStatus.InProgress(remainingPercent = ceil(100 - watchedPercent).toInt())
 }
+
+/** Where playback should start: the saved position while in progress, otherwise the beginning. */
+fun resumePositionMs(progress: PlaybackProgress?, watchedThresholdPercent: Int): Long =
+    when (watchStatusOf(progress, watchedThresholdPercent)) {
+        is WatchStatus.InProgress -> checkNotNull(progress).positionMs
+        WatchStatus.Unwatched, WatchStatus.Watched -> 0
+    }

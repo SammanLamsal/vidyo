@@ -9,11 +9,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import com.poggymane.vidyo.data.storage.VideoFile
 import com.poggymane.vidyo.ui.browse.BrowseScreen
 import com.poggymane.vidyo.ui.recent.RecentScreen
 
 @Composable
-fun HomeScreen(onOpenSettings: () -> Unit) {
+fun HomeScreen(onOpenSettings: () -> Unit, onPlayVideo: (VideoFile) -> Unit) {
     var selectedTab by rememberSaveable { mutableStateOf(HomeTab.Recent) }
     // Keeps each tab's scroll position while the other tab is shown.
     val tabStateHolder = rememberSaveableStateHolder()
@@ -31,7 +32,7 @@ fun HomeScreen(onOpenSettings: () -> Unit) {
                     onFolderOpened = { selectedTab = HomeTab.Recent },
                     modifier = contentModifier,
                 )
-                HomeTab.Recent -> RecentScreen(modifier = contentModifier)
+                HomeTab.Recent -> RecentScreen(onVideoClick = onPlayVideo, modifier = contentModifier)
             }
         }
     }

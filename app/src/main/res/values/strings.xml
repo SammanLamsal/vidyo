@@ -17,7 +17,41 @@
     <string name="watch_status_watched">Watched</string>
     <string name="watch_status_remaining">%1$d%% remaining</string>
 
+    <string name="settings_general">General</string>
+    <string name="settings_general_summary">Watch progress</string>
+    <string name="settings_player">Player</string>
+    <string name="settings_player_summary">Gestures and playback speed</string>
+
     <string name="settings_watched_threshold_title">Mark as watched at</string>
     <string name="settings_watched_threshold_summary">A video counts as watched once you get this far into it.</string>
     <string name="percent_value">%1$d%%</string>
+    <string name="seconds_value">%1$ds</string>
+
+    <string name="settings_section_gestures">Gestures</string>
+    <string name="settings_hold_to_speed_up_title">Hold to speed up</string>
+    <string name="settings_hold_to_speed_up_summary">Press and hold the video to play it faster.</string>
+    <string name="settings_hold_speed_title">Speed while holding</string>
+    <string name="settings_swipe_to_seek_title">Swipe to seek</string>
+    <string name="settings_swipe_to_seek_summary">Swipe left or right on the video to go back or skip ahead.</string>
+    <string name="settings_swipe_seek_distance_title">Swipe seek distance</string>
+    <string name="settings_swipe_seek_distance_summary">How far a swipe across the whole screen moves.</string>
+    <string name="settings_vertical_swipe_title">Swiping up or down changes</string>
+    <string name="vertical_swipe_off">Nothing</string>
+    <string name="vertical_swipe_volume">Volume</string>
+    <string name="vertical_swipe_brightness">Brightness</string>
+    <string name="vertical_swipe_split">Brightness and volume</string>
+    <string name="vertical_swipe_split_summary">Left half: brightness. Right half: volume.</string>
+
+    <string name="player_play">Play</string>
+    <string name="player_pause">Pause</string>
+    <string name="player_audio_track">Audio track</string>
+    <string name="player_subtitles">Subtitles</string>
+    <string name="player_subtitles_off">Off</string>
+    <string name="player_track_number">Track %1$d</string>
+    <string name="player_track_title_language">%1$s (%2$s)</string>
+    <string name="player_rewind">Rewind</string>
+    <string name="player_fast_forward">Fast forward</string>
+    <string name="player_swipe_seek">%1$s (%2$s)</string>
+    <string name="player_volume">Volume</string>
+    <string name="player_brightness">Brightness</string>
 </resources>

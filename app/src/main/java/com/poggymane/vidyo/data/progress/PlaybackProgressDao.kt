@@ -11,6 +11,9 @@ interface PlaybackProgressDao {
     @Query("SELECT * FROM playback_progress")
     fun observeAll(): Flow<List<PlaybackProgress>>
 
+    @Query("SELECT * FROM playback_progress WHERE uri = :uri")
+    suspend fun find(uri: String): PlaybackProgress?
+
     @Upsert
     suspend fun upsert(progress: PlaybackProgress)
 }

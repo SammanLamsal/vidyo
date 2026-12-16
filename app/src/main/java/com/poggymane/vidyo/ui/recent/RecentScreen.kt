@@ -16,12 +16,14 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.poggymane.vidyo.R
+import com.poggymane.vidyo.data.storage.VideoFile
 import com.poggymane.vidyo.data.thumbnail.VideoThumbnailLoader
 import com.poggymane.vidyo.ui.components.EmptyMessage
 import com.poggymane.vidyo.ui.components.LoadingIndicator
 
 @Composable
 fun RecentScreen(
+    onVideoClick: (VideoFile) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: RecentViewModel = viewModel(factory = RecentViewModel.Factory),
 ) {
@@ -34,6 +36,7 @@ fun RecentScreen(
         is RecentUiState.Loaded -> FolderVideos(
             state = state,
             thumbnailLoader = viewModel.thumbnailLoader,
+            onVideoClick = onVideoClick,
             modifier = modifier,
         )
     }
@@ -43,6 +46,7 @@ fun RecentScreen(
 private fun FolderVideos(
     state: RecentUiState.Loaded,
     thumbnailLoader: VideoThumbnailLoader,
+    onVideoClick: (VideoFile) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxSize()) {
@@ -57,7 +61,11 @@ private fun FolderVideos(
         } else {
             LazyColumn(contentPadding = PaddingValues(bottom = 8.dp)) {
                 items(state.videos, key = { it.video.uri }) { item ->
-                    VideoRow(item = item, thumbnailLoader = thumbnailLoader)
+                    VideoRow(
+                        item = item,
+                        thumbnailLoader = thumbnailLoader,
+                        onClick = { onVideoClick(item.video) },
+                    )
                 }
             }
         }

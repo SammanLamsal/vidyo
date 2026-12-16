@@ -6,11 +6,16 @@ plugins {
     alias(libs.plugins.room)
 }
 
+// libmpv and FFmpeg are prebuilt by buildscripts/ (see its README); Gradle only builds the JNI glue.
+val nativePrefixDir = rootDir.resolve("buildscripts/prefix")
+
 android {
     namespace = "com.poggymane.vidyo"
     compileSdk {
         version = release(37)
     }
+    // Must match v_ndk_n in buildscripts/include/depinfo.sh, which built the prebuilt libraries.
+    ndkVersion = "30.0.16248370"
 
     defaultConfig {
         applicationId = "com.poggymane.vidyo"
@@ -20,6 +25,23 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        ndk {
+            abiFilters += listOf("arm64-v8a", "x86_64")
+        }
+        externalNativeBuild {
+            ndkBuild {
+                arguments += listOf(
+                    "PREFIX64=${nativePrefixDir.resolve("arm64")}",
+                    "PREFIX_X64=${nativePrefixDir.resolve("x86_64")}",
+                )
+            }
+        }
+    }
+    externalNativeBuild {
+        ndkBuild {
+            path = file("src/main/jni/Android.mk")
+        }
     }
 
     buildTypes {

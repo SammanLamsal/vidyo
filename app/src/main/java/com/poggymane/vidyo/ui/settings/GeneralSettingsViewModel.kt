@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-class SettingsViewModel(private val preferencesRepository: PreferencesRepository) : ViewModel() {
+class GeneralSettingsViewModel(private val preferencesRepository: PreferencesRepository) : ViewModel() {
 
     /** Null until the stored value has been read, so the slider doesn't jump from the default. */
     val watchedThresholdPercent: StateFlow<Int?> = preferencesRepository.watchedThresholdPercent
@@ -27,7 +27,7 @@ class SettingsViewModel(private val preferencesRepository: PreferencesRepository
     companion object {
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
-                SettingsViewModel(appContainer().preferencesRepository)
+                GeneralSettingsViewModel(appContainer().preferencesRepository)
             }
         }
     }

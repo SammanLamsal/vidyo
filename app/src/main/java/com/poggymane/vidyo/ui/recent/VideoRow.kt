@@ -2,6 +2,7 @@ package com.poggymane.vidyo.ui.recent
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,12 +41,14 @@ import com.poggymane.vidyo.data.thumbnail.VideoThumbnailLoader
 fun VideoRow(
     item: VideoItem,
     thumbnailLoader: VideoThumbnailLoader,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
+            .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 6.dp),
     ) {
         VideoThumbnail(

@@ -2,6 +2,10 @@
 
 Write every change with **cleanliness, readability, and maintainability** in mind. These come before brevity and cleverness. Someone new to the codebase should be able to read a function once and understand it.
 
+## Project decisions
+
+- Video playback uses **libmpv**. Don't use Media3/ExoPlayer or the platform `MediaPlayer` for the player.
+
 ## Readability
 
 - Prefer plain, explicit code over cleverness. Ten obvious lines beat one dense line.
