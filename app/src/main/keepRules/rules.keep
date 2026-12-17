@@ -2,3 +2,8 @@
 # by name, and binds its external functions by class name.
 -keep class com.poggymane.vidyo.player.MPVLib { *; }
 -keep interface com.poggymane.vidyo.player.MPVLib$* { *; }
+
+# R8 moved classes out of their packages, splitting package-private class chains: the app crashed at
+# startup when Kotlin's SequencesKt lost access to its own superclass (IllegalAccessError). Keeping
+# package names stops the moves; classes are still shrunk and renamed.
+-keeppackagenames
