@@ -20,6 +20,12 @@ class PlayerSettingsViewModel(private val preferencesRepository: PreferencesRepo
     val gestureSettings: StateFlow<PlayerGestureSettings?> = preferencesRepository.playerGestureSettings
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
+    fun setDoubleTapSeekSeconds(seconds: Int) {
+        viewModelScope.launch {
+            preferencesRepository.setDoubleTapSeekSeconds(seconds)
+        }
+    }
+
     fun setHoldToSpeedUpEnabled(enabled: Boolean) {
         viewModelScope.launch {
             preferencesRepository.setHoldToSpeedUpEnabled(enabled)

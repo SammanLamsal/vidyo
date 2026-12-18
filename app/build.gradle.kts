@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -8,6 +10,10 @@ plugins {
 
 // libmpv and FFmpeg are prebuilt by buildscripts/ (see its README); Gradle only builds the JNI glue.
 val nativePrefixDir = rootDir.resolve("buildscripts/prefix")
+
+// Holds the release signing key's location and passwords, and is never committed.
+// Without it, release builds are left unsigned.
+val keystorePropertiesFile = rootProject.file("keystore.properties")
 
 android {
     namespace = "com.poggymane.vidyo"
@@ -44,8 +50,20 @@ android {
         }
     }
 
+    signingConfigs {
+        if (keystorePropertiesFile.exists()) {
+            val keystoreProperties = Properties().apply { keystorePropertiesFile.inputStream().use(::load) }
+            create("release") {
+                storeFile = rootProject.file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
+    }
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")

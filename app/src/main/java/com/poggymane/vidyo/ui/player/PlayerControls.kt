@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemGestures
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -91,6 +92,7 @@ fun PlayerControls(
             .playerGestures(
                 settings = gestureSettings,
                 gestureState = gestureState,
+                systemGestureZones = WindowInsets.systemGestures,
                 onTap = { controlsVisible = !controlsVisible },
             ),
     ) {

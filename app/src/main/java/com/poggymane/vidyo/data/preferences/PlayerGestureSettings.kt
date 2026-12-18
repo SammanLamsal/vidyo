@@ -4,6 +4,8 @@ package com.poggymane.vidyo.data.preferences
 enum class VerticalSwipeAction { Off, Volume, Brightness, Split }
 
 data class PlayerGestureSettings(
+    /** How far each double-tap on either side of the video seeks. */
+    val doubleTapSeekSeconds: Int = 10,
     val holdToSpeedUpEnabled: Boolean = true,
     val holdSpeed: Float = 2f,
     val swipeToSeekEnabled: Boolean = true,

@@ -5,6 +5,7 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitTouchSlopOrCancellation
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.drag
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
@@ -12,6 +13,7 @@ import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.unit.LayoutDirection
 import com.poggymane.vidyo.data.preferences.PlayerGestureSettings
 import com.poggymane.vidyo.data.preferences.VerticalSwipeAction
 import kotlin.math.absoluteValue
@@ -24,13 +26,19 @@ private enum class SwipeAxis { Horizontal, Vertical }
  * The swipe detector comes first in the chain so the tap detector sees each event before it: once a
  * hold starts, the tap detector consumes the rest of the gesture, so moving the held finger doesn't
  * seek. A swipe consumes its moves in turn, which cancels the pending tap.
+ *
+ * Swipes that start inside [systemGestureZones] are ignored, so the system's edge gestures (back,
+ * pulling down the status bar) don't also change the volume, brightness or position.
  */
 fun Modifier.playerGestures(
     settings: PlayerGestureSettings,
     gestureState: PlayerGestureState,
+    systemGestureZones: WindowInsets,
     onTap: () -> Unit,
 ): Modifier = this
-    .pointerInput(settings, gestureState) { detectSwipes(settings, gestureState) }
+    .pointerInput(settings, gestureState, systemGestureZones) {
+        detectSwipes(settings, gestureState, systemGestureZones)
+    }
     .pointerInput(settings, gestureState, onTap) { detectTaps(settings, gestureState, onTap) }
 
 private suspend fun PointerInputScope.detectTaps(
@@ -59,9 +67,11 @@ private suspend fun PointerInputScope.detectTaps(
 private suspend fun PointerInputScope.detectSwipes(
     settings: PlayerGestureSettings,
     gestureState: PlayerGestureState,
+    systemGestureZones: WindowInsets,
 ) {
     awaitEachGesture {
         val down = awaitFirstDown(requireUnconsumed = false)
+        if (isInSystemGestureZone(down.position, systemGestureZones)) return@awaitEachGesture
         var axis = SwipeAxis.Horizontal
         val slopChange = awaitTouchSlopOrCancellation(down.id) { change, overSlop ->
             axis = if (overSlop.x.absoluteValue > overSlop.y.absoluteValue) SwipeAxis.Horizontal else SwipeAxis.Vertical
@@ -92,6 +102,14 @@ private suspend fun PointerInputScope.detectSwipes(
         }
     }
 }
+
+// Pointer positions and system gesture insets both measure from the physical screen edges, so
+// the left/right insets are read as left-to-right whatever the layout direction.
+private fun PointerInputScope.isInSystemGestureZone(position: Offset, zones: WindowInsets): Boolean =
+    position.x < zones.getLeft(this, LayoutDirection.Ltr) ||
+        position.x > size.width - zones.getRight(this, LayoutDirection.Ltr) ||
+        position.y < zones.getTop(this) ||
+        position.y > size.height - zones.getBottom(this)
 
 /** Calls [onMove] with each movement of the pointer until it is lifted. */
 private suspend fun AwaitPointerEventScope.followSwipe(pointerId: PointerId, onMove: (Offset) -> Unit) {

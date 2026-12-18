@@ -40,6 +40,7 @@ class PreferencesRepository(context: Context) {
     val playerGestureSettings: Flow<PlayerGestureSettings> = preferences.map { stored ->
         val defaults = PlayerGestureSettings()
         PlayerGestureSettings(
+            doubleTapSeekSeconds = stored[DOUBLE_TAP_SEEK_SECONDS_KEY] ?: defaults.doubleTapSeekSeconds,
             holdToSpeedUpEnabled = stored[HOLD_TO_SPEED_UP_ENABLED_KEY] ?: defaults.holdToSpeedUpEnabled,
             holdSpeed = stored[HOLD_SPEED_KEY] ?: defaults.holdSpeed,
             swipeToSeekEnabled = stored[SWIPE_TO_SEEK_ENABLED_KEY] ?: defaults.swipeToSeekEnabled,
@@ -59,6 +60,13 @@ class PreferencesRepository(context: Context) {
     suspend fun setLastOpenedFolder(folder: FolderLocation) {
         dataStore.edit { stored ->
             stored[LAST_OPENED_FOLDER_KEY] = Json.encodeToString(folder)
+        }
+    }
+
+    suspend fun setDoubleTapSeekSeconds(seconds: Int) {
+        val snappedSeconds = snapToStep(seconds, DOUBLE_TAP_SEEK_STEP)
+        dataStore.edit { stored ->
+            stored[DOUBLE_TAP_SEEK_SECONDS_KEY] = snappedSeconds.coerceIn(DOUBLE_TAP_SEEK_RANGE)
         }
     }
 
@@ -82,7 +90,7 @@ class PreferencesRepository(context: Context) {
     }
 
     suspend fun setSwipeSeekSecondsPerScreenWidth(seconds: Int) {
-        val snappedSeconds = (seconds.toFloat() / SWIPE_SEEK_DISTANCE_STEP).roundToInt() * SWIPE_SEEK_DISTANCE_STEP
+        val snappedSeconds = snapToStep(seconds, SWIPE_SEEK_DISTANCE_STEP)
         dataStore.edit { stored ->
             stored[SWIPE_SEEK_SECONDS_PER_SCREEN_WIDTH_KEY] = snappedSeconds.coerceIn(SWIPE_SEEK_DISTANCE_RANGE)
         }
@@ -93,6 +101,8 @@ class PreferencesRepository(context: Context) {
             stored[VERTICAL_SWIPE_ACTION_KEY] = action.name
         }
     }
+
+    private fun snapToStep(value: Int, step: Int): Int = (value.toFloat() / step).roundToInt() * step
 
     // A stored value that no longer matches FolderLocation's shape is dropped rather than crashing.
     private fun decodeFolderOrNull(json: String): FolderLocation? =
@@ -109,6 +119,8 @@ class PreferencesRepository(context: Context) {
     companion object {
         const val DEFAULT_WATCHED_THRESHOLD_PERCENT = 95
         val WATCHED_THRESHOLD_RANGE = 50..100
+        val DOUBLE_TAP_SEEK_RANGE = 5..60
+        const val DOUBLE_TAP_SEEK_STEP = 5
         val HOLD_SPEED_RANGE = 1.25f..4f
         const val HOLD_SPEED_STEP = 0.25f
         val SWIPE_SEEK_DISTANCE_RANGE = 30..300
@@ -116,6 +128,7 @@ class PreferencesRepository(context: Context) {
 
         private val WATCHED_THRESHOLD_PERCENT_KEY = intPreferencesKey("watched_threshold_percent")
         private val LAST_OPENED_FOLDER_KEY = stringPreferencesKey("last_opened_folder")
+        private val DOUBLE_TAP_SEEK_SECONDS_KEY = intPreferencesKey("double_tap_seek_seconds")
         private val HOLD_TO_SPEED_UP_ENABLED_KEY = booleanPreferencesKey("hold_to_speed_up_enabled")
         private val HOLD_SPEED_KEY = floatPreferencesKey("hold_speed")
         private val SWIPE_TO_SEEK_ENABLED_KEY = booleanPreferencesKey("swipe_to_seek_enabled")

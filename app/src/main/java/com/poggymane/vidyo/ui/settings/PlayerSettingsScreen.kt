@@ -38,6 +38,7 @@ fun PlayerSettingsScreen(
         gestureSettings?.let { settings ->
             PlayerGestureSettingsSection(
                 settings = settings,
+                onDoubleTapSeekChange = viewModel::setDoubleTapSeekSeconds,
                 onHoldToSpeedUpEnabledChange = viewModel::setHoldToSpeedUpEnabled,
                 onHoldSpeedChange = viewModel::setHoldSpeed,
                 onSwipeToSeekEnabledChange = viewModel::setSwipeToSeekEnabled,
@@ -51,6 +52,7 @@ fun PlayerSettingsScreen(
 @Composable
 private fun PlayerGestureSettingsSection(
     settings: PlayerGestureSettings,
+    onDoubleTapSeekChange: (seconds: Int) -> Unit,
     onHoldToSpeedUpEnabledChange: (Boolean) -> Unit,
     onHoldSpeedChange: (Float) -> Unit,
     onSwipeToSeekEnabledChange: (Boolean) -> Unit,
@@ -58,6 +60,14 @@ private fun PlayerGestureSettingsSection(
     onVerticalSwipeActionChange: (VerticalSwipeAction) -> Unit,
 ) {
     SectionHeading(stringResource(R.string.settings_section_gestures))
+    SecondsSliderSetting(
+        title = stringResource(R.string.settings_double_tap_seek_title),
+        summary = stringResource(R.string.settings_double_tap_seek_summary),
+        savedSeconds = settings.doubleTapSeekSeconds,
+        range = PreferencesRepository.DOUBLE_TAP_SEEK_RANGE,
+        step = PreferencesRepository.DOUBLE_TAP_SEEK_STEP,
+        onSecondsChange = onDoubleTapSeekChange,
+    )
     SwitchSetting(
         title = stringResource(R.string.settings_hold_to_speed_up_title),
         summary = stringResource(R.string.settings_hold_to_speed_up_summary),
@@ -75,8 +85,12 @@ private fun PlayerGestureSettingsSection(
         checked = settings.swipeToSeekEnabled,
         onCheckedChange = onSwipeToSeekEnabledChange,
     )
-    SwipeSeekDistanceSetting(
+    SecondsSliderSetting(
+        title = stringResource(R.string.settings_swipe_seek_distance_title),
+        summary = stringResource(R.string.settings_swipe_seek_distance_summary),
         savedSeconds = settings.swipeSeekSecondsPerScreenWidth,
+        range = PreferencesRepository.SWIPE_SEEK_DISTANCE_RANGE,
+        step = PreferencesRepository.SWIPE_SEEK_DISTANCE_STEP,
         enabled = settings.swipeToSeekEnabled,
         onSecondsChange = onSwipeSeekDistanceChange,
     )
@@ -106,15 +120,22 @@ private fun HoldSpeedSetting(savedSpeed: Float, enabled: Boolean, onSpeedChange:
 }
 
 @Composable
-private fun SwipeSeekDistanceSetting(savedSeconds: Int, enabled: Boolean, onSecondsChange: (Int) -> Unit) {
-    val range = PreferencesRepository.SWIPE_SEEK_DISTANCE_RANGE
-    val stopCount = (range.last - range.first) / PreferencesRepository.SWIPE_SEEK_DISTANCE_STEP
+private fun SecondsSliderSetting(
+    title: String,
+    summary: String,
+    savedSeconds: Int,
+    range: IntRange,
+    step: Int,
+    onSecondsChange: (Int) -> Unit,
+    enabled: Boolean = true,
+) {
+    val stopCount = (range.last - range.first) / step
     var sliderValue by remember(savedSeconds) { mutableFloatStateOf(savedSeconds.toFloat()) }
 
     SliderSetting(
-        title = stringResource(R.string.settings_swipe_seek_distance_title),
+        title = title,
         valueText = stringResource(R.string.seconds_value, sliderValue.roundToInt()),
-        summary = stringResource(R.string.settings_swipe_seek_distance_summary),
+        summary = summary,
         value = sliderValue,
         onValueChange = { sliderValue = it },
         onValueChangeFinished = { onSecondsChange(sliderValue.roundToInt()) },

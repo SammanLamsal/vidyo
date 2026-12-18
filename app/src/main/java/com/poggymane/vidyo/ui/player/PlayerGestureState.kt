@@ -9,7 +9,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.hapticfeedback.HapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import kotlinx.coroutines.delay
 import kotlin.math.roundToLong
 
@@ -34,6 +37,7 @@ class PlayerGestureState(
     private val viewModel: PlayerViewModel,
     private val volume: AdjustableLevel,
     private val brightness: AdjustableLevel,
+    private val haptics: HapticFeedback,
 ) {
     var doubleTapSeek by mutableStateOf<DoubleTapSeek?>(null)
         private set
@@ -53,9 +57,10 @@ class PlayerGestureState(
 
     /** Repeated double-taps on the same side add up while the indicator is still showing. */
     fun doubleTap(direction: SeekDirection) {
+        val seekSeconds = viewModel.gestureSettings.value.doubleTapSeekSeconds
         val previousSeconds = doubleTapSeek?.takeIf { it.direction == direction }?.seconds ?: 0
-        doubleTapSeek = DoubleTapSeek(direction, previousSeconds + DOUBLE_TAP_SEEK_SECONDS)
-        viewModel.seekBy(direction.sign * DOUBLE_TAP_SEEK_SECONDS.toDouble())
+        doubleTapSeek = DoubleTapSeek(direction, previousSeconds + seekSeconds)
+        viewModel.seekBy(direction.sign * seekSeconds.toDouble())
     }
 
     fun clearDoubleTapSeek() {
@@ -64,6 +69,7 @@ class PlayerGestureState(
 
     fun startHold() {
         viewModel.startSpeedUp()
+        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
         activeHoldSpeed = viewModel.gestureSettings.value.holdSpeed
     }
 
@@ -132,10 +138,11 @@ class PlayerGestureState(
 @Composable
 fun rememberPlayerGestureState(viewModel: PlayerViewModel): PlayerGestureState {
     val context = LocalContext.current
+    val haptics = LocalHapticFeedback.current
     val window = checkNotNull(LocalActivity.current).window
     val brightness = remember(window) { WindowBrightness(window) }
-    val gestureState = remember(viewModel, context, brightness) {
-        PlayerGestureState(viewModel, SystemVolume(context), brightness)
+    val gestureState = remember(viewModel, context, brightness, haptics) {
+        PlayerGestureState(viewModel, SystemVolume(context), brightness, haptics)
     }
 
     DisposableEffect(brightness) {
@@ -161,5 +168,4 @@ internal fun swipeSeekTargetSeconds(
     return (startSeconds + offsetSeconds).coerceIn(0, durationSeconds.toLong())
 }
 
-private const val DOUBLE_TAP_SEEK_SECONDS = 10
-private const val DOUBLE_TAP_INDICATOR_DURATION_MS = 1_000L
+private const val DOUBLE_TAP_INDICATOR_DURATION_MS = 800L

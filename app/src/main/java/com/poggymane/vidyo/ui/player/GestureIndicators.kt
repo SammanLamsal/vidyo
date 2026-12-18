@@ -19,13 +19,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.BrightnessMedium
 import androidx.compose.material.icons.filled.FastForward
-import androidx.compose.material.icons.filled.FastRewind
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -35,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.poggymane.vidyo.R
 import kotlin.math.roundToInt
@@ -43,16 +45,18 @@ import kotlin.math.roundToInt
 @Composable
 fun GestureIndicators(gestureState: PlayerGestureState, controlsVisible: Boolean, modifier: Modifier = Modifier) {
     Box(modifier = modifier.fillMaxSize()) {
-        FadingIndicator(value = gestureState.doubleTapSeek, modifier = Modifier.fillMaxSize()) { seek ->
+        // These two confirm an action that has already happened, so they appear and disappear instantly
+        // instead of fading like the indicators that follow a moving finger.
+        gestureState.doubleTapSeek?.let { seek ->
             DoubleTapSeekIndicator(seek)
         }
-        FadingIndicator(
-            value = gestureState.activeHoldSpeed,
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .padding(top = 24.dp),
-        ) { speed ->
-            SpeedIndicator(speed)
+        gestureState.activeHoldSpeed?.let { speed ->
+            SpeedIndicator(
+                speed = speed,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = 24.dp),
+            )
         }
         // While the controls are open, the seek bar shows the swipe instead, and the play button is in the way.
         FadingIndicator(
@@ -95,38 +99,76 @@ private fun <T : Any> FadingIndicator(
 @Composable
 private fun DoubleTapSeekIndicator(seek: DoubleTapSeek) {
     val isForward = seek.direction == SeekDirection.Forward
-    // The edge facing the middle of the screen is rounded, the outer edge stays flat.
-    val shape = if (isForward) {
-        RoundedCornerShape(topStartPercent = 50, bottomStartPercent = 50)
-    } else {
-        RoundedCornerShape(topEndPercent = 50, bottomEndPercent = 50)
-    }
     Box(modifier = Modifier.fillMaxSize()) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
             modifier = Modifier
                 .align(if (isForward) Alignment.CenterEnd else Alignment.CenterStart)
                 .fillMaxHeight()
                 .fillMaxWidth(DOUBLE_TAP_AREA_WIDTH_FRACTION)
-                .background(Color.White.copy(alpha = DOUBLE_TAP_AREA_ALPHA), shape),
+                .background(
+                    color = Color.White.copy(alpha = DOUBLE_TAP_AREA_ALPHA),
+                    shape = if (isForward) ForwardSeekAreaShape else BackwardSeekAreaShape,
+                ),
         ) {
-            Icon(
-                imageVector = if (isForward) Icons.Filled.FastForward else Icons.Filled.FastRewind,
-                contentDescription = stringResource(if (isForward) R.string.player_fast_forward else R.string.player_rewind),
-                modifier = Modifier.size(40.dp),
-            )
-            Text(
-                text = stringResource(R.string.seconds_value, seek.seconds),
-                style = MaterialTheme.typography.titleMedium,
-            )
+            // The chevron sits on the outer side, pointing the way the video moved.
+            if (isForward) {
+                DoubleTapSeekSeconds(seek)
+                DoubleTapSeekChevron(isForward = true)
+            } else {
+                DoubleTapSeekChevron(isForward = false)
+                DoubleTapSeekSeconds(seek)
+            }
         }
     }
 }
 
 @Composable
-private fun SpeedIndicator(speed: Float) {
-    IndicatorPill {
+private fun DoubleTapSeekSeconds(seek: DoubleTapSeek) {
+    val textResource = when (seek.direction) {
+        SeekDirection.Forward -> R.string.player_seek_forward_seconds
+        SeekDirection.Backward -> R.string.player_seek_backward_seconds
+    }
+    Text(
+        text = stringResource(textResource, seek.seconds),
+        style = MaterialTheme.typography.titleLarge,
+        fontWeight = FontWeight.Bold,
+    )
+}
+
+@Composable
+private fun DoubleTapSeekChevron(isForward: Boolean) {
+    Icon(
+        imageVector = if (isForward) Icons.AutoMirrored.Filled.KeyboardArrowRight else Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+        contentDescription = stringResource(if (isForward) R.string.player_fast_forward else R.string.player_rewind),
+        modifier = Modifier.size(48.dp),
+    )
+}
+
+// The seek areas keep their outer edge flat and bow their inner edge only slightly toward the middle
+// of the screen. Each curve's control point sits outside the box, so the bow's tip just reaches the edge.
+private val ForwardSeekAreaShape = GenericShape { size, _ ->
+    val inset = size.width * SEEK_AREA_EDGE_INSET_FRACTION
+    moveTo(size.width, 0f)
+    lineTo(inset, 0f)
+    quadraticTo(-inset, size.height / 2, inset, size.height)
+    lineTo(size.width, size.height)
+    close()
+}
+
+private val BackwardSeekAreaShape = GenericShape { size, _ ->
+    val inset = size.width * SEEK_AREA_EDGE_INSET_FRACTION
+    moveTo(0f, 0f)
+    lineTo(size.width - inset, 0f)
+    quadraticTo(size.width + inset, size.height / 2, size.width - inset, size.height)
+    lineTo(0f, size.height)
+    close()
+}
+
+@Composable
+private fun SpeedIndicator(speed: Float, modifier: Modifier = Modifier) {
+    IndicatorPill(modifier = modifier) {
         Icon(
             imageVector = Icons.Filled.FastForward,
             contentDescription = null,
@@ -195,11 +237,11 @@ private fun VerticalLevelBar(fraction: Float) {
 }
 
 @Composable
-private fun IndicatorPill(content: @Composable RowScope.() -> Unit) {
+private fun IndicatorPill(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
-        modifier = Modifier
+        modifier = modifier
             .background(Color.Black.copy(alpha = PILL_ALPHA), CircleShape)
             .padding(horizontal = 16.dp, vertical = 8.dp),
         content = content,
@@ -207,6 +249,7 @@ private fun IndicatorPill(content: @Composable RowScope.() -> Unit) {
 }
 
 private const val DOUBLE_TAP_AREA_WIDTH_FRACTION = 0.35f
-private const val DOUBLE_TAP_AREA_ALPHA = 0.15f
+private const val DOUBLE_TAP_AREA_ALPHA = 0.2f
+private const val SEEK_AREA_EDGE_INSET_FRACTION = 0.1f
 private const val PILL_ALPHA = 0.6f
 private const val LEVEL_TRACK_ALPHA = 0.3f

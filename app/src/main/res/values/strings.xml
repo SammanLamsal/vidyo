@@ -28,6 +28,8 @@
     <string name="seconds_value">%1$ds</string>
 
     <string name="settings_section_gestures">Gestures</string>
+    <string name="settings_double_tap_seek_title">Double-tap seek</string>
+    <string name="settings_double_tap_seek_summary">How far double-tapping the left or right side of the video moves.</string>
     <string name="settings_hold_to_speed_up_title">Hold to speed up</string>
     <string name="settings_hold_to_speed_up_summary">Press and hold the video to play it faster.</string>
     <string name="settings_hold_speed_title">Speed while holding</string>
@@ -51,6 +53,8 @@
     <string name="player_track_title_language">%1$s (%2$s)</string>
     <string name="player_rewind">Rewind</string>
     <string name="player_fast_forward">Fast forward</string>
+    <string name="player_seek_forward_seconds">+%1$ds</string>
+    <string name="player_seek_backward_seconds">-%1$ds</string>
     <string name="player_swipe_seek">%1$s (%2$s)</string>
     <string name="player_volume">Volume</string>
     <string name="player_brightness">Brightness</string>
