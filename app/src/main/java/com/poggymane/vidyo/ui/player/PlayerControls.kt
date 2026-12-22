@@ -6,13 +6,13 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
@@ -276,16 +276,18 @@ private fun SeekBar(
     val currentChapter = chapterAt(chapters, shownSeconds.toLong())
     val chapterGaps = remember(chapters, durationSeconds) { chapterGapFractions(chapters, durationSeconds) }
 
-    Column(
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
-        if (chapters.isNotEmpty()) {
-            ChapterButton(currentChapter = currentChapter, onClick = onOpenChapters)
-        }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(text = formatPlaybackTime(shownSeconds.toLong()), style = MaterialTheme.typography.labelMedium)
+        Text(text = formatPlaybackTime(shownSeconds.toLong()), style = MaterialTheme.typography.labelMedium)
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .padding(horizontal = 12.dp),
+        ) {
             Slider(
                 value = shownSeconds,
                 onValueChange = { seconds ->
@@ -300,27 +302,34 @@ private fun SeekBar(
                 enabled = hasDuration,
                 thumb = { SeekBarThumb() },
                 track = { sliderState -> SeekBarTrack(sliderState, chapterGaps, enabled = hasDuration) },
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(horizontal = 12.dp),
             )
-            Text(
-                text = if (hasDuration) formatPlaybackTime(durationSeconds.toLong()) else "",
-                style = MaterialTheme.typography.labelMedium,
-            )
+            if (chapters.isNotEmpty()) {
+                ChapterButton(
+                    currentChapter = currentChapter,
+                    onClick = onOpenChapters,
+                    modifier = Modifier
+                        // The track starts half a thumb in from the slider's edge.
+                        .padding(horizontal = SEEK_BAR_THUMB_SIZE / 2)
+                        .offset(y = -CHAPTER_BUTTON_RAISE),
+                )
+            }
         }
+        Text(
+            text = if (hasDuration) formatPlaybackTime(durationSeconds.toLong()) else "",
+            style = MaterialTheme.typography.labelMedium,
+        )
     }
 }
 
 /** Names the current chapter and opens the chapter list. Before the first chapter starts, it only offers the list. */
 @Composable
-private fun ChapterButton(currentChapter: Chapter?, onClick: () -> Unit) {
+private fun ChapterButton(currentChapter: Chapter?, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Surface(
         onClick = onClick,
         shape = CircleShape,
         color = Color.Black.copy(alpha = PILL_ALPHA),
         contentColor = Color.White,
-        modifier = Modifier.padding(vertical = 4.dp),
+        modifier = modifier,
     ) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -397,6 +406,8 @@ private fun Modifier.cutOutGaps(fractions: List<Float>): Modifier = this
 
 private const val CONTROLS_HIDE_DELAY_MS = 3_000L
 private const val SCRIM_ALPHA = 0.4f
+/** How far the chapter button sits above the seek bar: close to it, but clear of the thumb. */
+private val CHAPTER_BUTTON_RAISE = 34.dp
 private val CHAPTER_TIME_COLOR = Color(0xFFD0BCFF)
 private val SEEK_BAR_THUMB_SIZE = 14.dp
 private val SEEK_BAR_TRACK_HEIGHT = 4.dp

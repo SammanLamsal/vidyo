@@ -27,8 +27,8 @@ private enum class SwipeAxis { Horizontal, Vertical }
  * hold starts, the tap detector consumes the rest of the gesture, so moving the held finger doesn't
  * seek. A swipe consumes its moves in turn, which cancels the pending tap.
  *
- * Swipes that start inside [systemGestureZones] are ignored, so the system's edge gestures (back,
- * pulling down the status bar) don't also change the volume, brightness or position.
+ * Swipes that start inside [systemGestureZones] do nothing, so the system's edge gestures (back,
+ * pulling down the status bar) don't also change the volume, brightness or position, or count as a tap.
  */
 fun Modifier.playerGestures(
     settings: PlayerGestureSettings,
@@ -71,12 +71,13 @@ private suspend fun PointerInputScope.detectSwipes(
 ) {
     awaitEachGesture {
         val down = awaitFirstDown(requireUnconsumed = false)
-        if (isInSystemGestureZone(down.position, systemGestureZones)) return@awaitEachGesture
         var axis = SwipeAxis.Horizontal
         val slopChange = awaitTouchSlopOrCancellation(down.id) { change, overSlop ->
             axis = if (overSlop.x.absoluteValue > overSlop.y.absoluteValue) SwipeAxis.Horizontal else SwipeAxis.Vertical
             change.consume()
         } ?: return@awaitEachGesture
+        // Checked only once the swipe is consumed: otherwise lifting the finger would count as a tap.
+        if (isInSystemGestureZone(down.position, systemGestureZones)) return@awaitEachGesture
 
         when (axis) {
             SwipeAxis.Horizontal -> {

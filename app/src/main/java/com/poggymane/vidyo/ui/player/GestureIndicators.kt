@@ -45,8 +45,7 @@ import kotlin.math.roundToInt
 @Composable
 fun GestureIndicators(gestureState: PlayerGestureState, controlsVisible: Boolean, modifier: Modifier = Modifier) {
     Box(modifier = modifier.fillMaxSize()) {
-        // These two confirm an action that has already happened, so they appear and disappear instantly
-        // instead of fading like the indicators that follow a moving finger.
+        // These only report what playback is doing, so they appear and disappear instantly.
         gestureState.doubleTapSeek?.let { seek ->
             DoubleTapSeekIndicator(seek)
         }
@@ -59,11 +58,8 @@ fun GestureIndicators(gestureState: PlayerGestureState, controlsVisible: Boolean
             )
         }
         // While the controls are open, the seek bar shows the swipe instead, and the play button is in the way.
-        FadingIndicator(
-            value = gestureState.swipeSeek.takeUnless { controlsVisible },
-            modifier = Modifier.align(Alignment.Center),
-        ) { seek ->
-            SwipeSeekIndicator(seek)
+        gestureState.swipeSeek?.takeUnless { controlsVisible }?.let { seek ->
+            SwipeSeekIndicator(seek, modifier = Modifier.align(Alignment.Center))
         }
         FadingIndicator(
             value = gestureState.levelAdjustment,
@@ -179,8 +175,8 @@ private fun SpeedIndicator(speed: Float, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun SwipeSeekIndicator(seek: SwipeSeek) {
-    IndicatorPill {
+private fun SwipeSeekIndicator(seek: SwipeSeek, modifier: Modifier = Modifier) {
+    IndicatorPill(modifier = modifier) {
         Text(
             text = stringResource(
                 R.string.player_swipe_seek,
