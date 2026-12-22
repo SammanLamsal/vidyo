@@ -15,8 +15,10 @@ import com.poggymane.vidyo.data.progress.resumePositionMs
 import com.poggymane.vidyo.player.MpvPlayer
 import com.poggymane.vidyo.player.PlaybackState
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -34,6 +36,11 @@ class PlayerViewModel(
 
     val gestureSettings: StateFlow<PlayerGestureSettings> = preferencesRepository.playerGestureSettings
         .stateIn(viewModelScope, SharingStarted.Eagerly, PlayerGestureSettings())
+
+    private val _playbackSpeed = MutableStateFlow(NORMAL_PLAYBACK_SPEED)
+
+    /** The speed the user picked, which holding the screen overrides only until it is released. */
+    val playbackSpeed: StateFlow<Float> = _playbackSpeed.asStateFlow()
 
     init {
         player.initialize()
@@ -56,9 +63,15 @@ class PlayerViewModel(
 
     fun seekBy(seconds: Double) = player.seekBy(seconds)
 
+    fun cyclePlaybackSpeed() {
+        val nextSpeed = nextPlaybackSpeed(_playbackSpeed.value)
+        _playbackSpeed.value = nextSpeed
+        player.setSpeed(nextSpeed.toDouble())
+    }
+
     fun startSpeedUp() = player.setSpeed(gestureSettings.value.holdSpeed.toDouble())
 
-    fun stopSpeedUp() = player.setSpeed(NORMAL_SPEED)
+    fun stopSpeedUp() = player.setSpeed(_playbackSpeed.value.toDouble())
 
     fun selectAudioTrack(id: Int) = player.selectAudioTrack(id)
 
@@ -86,8 +99,6 @@ class PlayerViewModel(
     }
 
     companion object {
-        private const val NORMAL_SPEED = 1.0
-
         fun factory(videoUri: String): ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val container = appContainer()

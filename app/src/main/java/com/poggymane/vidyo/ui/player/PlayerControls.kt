@@ -6,6 +6,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.displayCutout
@@ -25,6 +26,7 @@ import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.Audiotrack
 import androidx.compose.material.icons.outlined.Subtitles
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -35,6 +37,7 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -55,6 +58,8 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -70,6 +75,7 @@ private enum class PlayerSheet { Audio, Subtitle, Chapters }
 fun PlayerControls(
     state: PlaybackState,
     title: String,
+    playbackSpeed: Float,
     gestureSettings: PlayerGestureSettings,
     gestureState: PlayerGestureState,
     onNavigateBack: () -> Unit,
@@ -77,6 +83,7 @@ fun PlayerControls(
     onSeekTo: (seconds: Double) -> Unit,
     onSelectAudioTrack: (id: Int) -> Unit,
     onSelectSubtitleTrack: (id: Int?) -> Unit,
+    onCyclePlaybackSpeed: () -> Unit,
 ) {
     var controlsVisible by rememberSaveable { mutableStateOf(true) }
     var openSheet by rememberSaveable { mutableStateOf<PlayerSheet?>(null) }
@@ -112,8 +119,10 @@ fun PlayerControls(
                 ControlsOverlay(
                     state = state,
                     title = title,
+                    playbackSpeed = playbackSpeed,
                     onNavigateBack = onNavigateBack,
                     onTogglePause = onTogglePause,
+                    onCyclePlaybackSpeed = onCyclePlaybackSpeed,
                     swipeTargetSeconds = gestureState.swipeSeek?.targetSeconds,
                     onSeekTo = onSeekTo,
                     onOpenSheet = { sheet -> openSheet = sheet },
@@ -155,8 +164,10 @@ fun PlayerControls(
 private fun ControlsOverlay(
     state: PlaybackState,
     title: String,
+    playbackSpeed: Float,
     onNavigateBack: () -> Unit,
     onTogglePause: () -> Unit,
+    onCyclePlaybackSpeed: () -> Unit,
     swipeTargetSeconds: Long?,
     onSeekTo: (seconds: Double) -> Unit,
     onOpenSheet: (PlayerSheet) -> Unit,
@@ -172,8 +183,13 @@ private fun ControlsOverlay(
             title = title,
             showAudioButton = state.audioTracks.isNotEmpty(),
             showSubtitleButton = state.subtitleTracks.isNotEmpty(),
+            playbackSpeed = playbackSpeed,
             onNavigateBack = onNavigateBack,
             onOpenSheet = onOpenSheet,
+            onCyclePlaybackSpeed = {
+                onCyclePlaybackSpeed()
+                onInteraction()
+            },
             modifier = Modifier.align(Alignment.TopCenter),
         )
         PlayPauseButton(
@@ -202,8 +218,10 @@ private fun TopBar(
     title: String,
     showAudioButton: Boolean,
     showSubtitleButton: Boolean,
+    playbackSpeed: Float,
     onNavigateBack: () -> Unit,
     onOpenSheet: (PlayerSheet) -> Unit,
+    onCyclePlaybackSpeed: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -241,6 +259,22 @@ private fun TopBar(
                 )
             }
         }
+        PlaybackSpeedButton(speed = playbackSpeed, onClick = onCyclePlaybackSpeed)
+    }
+}
+
+@Composable
+private fun PlaybackSpeedButton(speed: Float, onClick: () -> Unit) {
+    val speedText = formatSpeed(speed)
+    val description = stringResource(R.string.player_playback_speed, speedText)
+    TextButton(
+        onClick = onClick,
+        colors = ButtonDefaults.textButtonColors(contentColor = LocalContentColor.current),
+        // Without padding, every speed fits the button's minimum width, so the top bar doesn't shift between them.
+        contentPadding = PaddingValues(0.dp),
+        modifier = Modifier.semantics { contentDescription = description },
+    ) {
+        Text(text = speedText, style = MaterialTheme.typography.labelLarge)
     }
 }
 

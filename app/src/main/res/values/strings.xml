@@ -56,6 +56,7 @@
     <string name="player_subtitles_off">Off</string>
     <string name="player_track_number">Track %1$d</string>
     <string name="player_track_title_language">%1$s (%2$s)</string>
+    <string name="player_playback_speed">Playback speed %1$s</string>
     <string name="player_chapters">Chapters</string>
     <string name="player_chapter_number">Chapter %1$d</string>
     <string name="player_rewind">Rewind</string>

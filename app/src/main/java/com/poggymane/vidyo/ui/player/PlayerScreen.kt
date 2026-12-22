@@ -31,6 +31,7 @@ fun PlayerScreen(
     viewModel: PlayerViewModel = viewModel(factory = PlayerViewModel.factory(videoUri)),
 ) {
     val playbackState by viewModel.playbackState.collectAsStateWithLifecycle()
+    val playbackSpeed by viewModel.playbackSpeed.collectAsStateWithLifecycle()
     val gestureSettings by viewModel.gestureSettings.collectAsStateWithLifecycle()
     val gestureState = rememberPlayerGestureState(viewModel)
 
@@ -61,6 +62,7 @@ fun PlayerScreen(
         PlayerControls(
             state = playbackState,
             title = videoTitle,
+            playbackSpeed = playbackSpeed,
             gestureSettings = gestureSettings,
             gestureState = gestureState,
             onNavigateBack = leavePlayer,
@@ -68,6 +70,7 @@ fun PlayerScreen(
             onSeekTo = viewModel::seekTo,
             onSelectAudioTrack = viewModel::selectAudioTrack,
             onSelectSubtitleTrack = viewModel::selectSubtitleTrack,
+            onCyclePlaybackSpeed = viewModel::cyclePlaybackSpeed,
         )
     }
 }
