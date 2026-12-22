@@ -1,6 +1,9 @@
 package com.poggymane.vidyo.ui.player
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -45,10 +48,13 @@ import kotlin.math.roundToInt
 @Composable
 fun GestureIndicators(gestureState: PlayerGestureState, controlsVisible: Boolean, modifier: Modifier = Modifier) {
     Box(modifier = modifier.fillMaxSize()) {
-        // These only report what playback is doing, so they appear and disappear instantly.
-        gestureState.doubleTapSeek?.let { seek ->
+        FadingIndicator(
+            value = gestureState.doubleTapSeek,
+            transition = appearInstantlyThenFadeOut(),
+        ) { seek ->
             DoubleTapSeekIndicator(seek)
         }
+        // The speed and swipe indicators only report what playback is doing, so they appear and disappear instantly.
         gestureState.activeHoldSpeed?.let { speed ->
             SpeedIndicator(
                 speed = speed,
@@ -78,19 +84,27 @@ fun GestureIndicators(gestureState: PlayerGestureState, controlsVisible: Boolean
 private fun <T : Any> FadingIndicator(
     value: T?,
     modifier: Modifier = Modifier,
+    transition: ContentTransform = fadeIn() togetherWith fadeOut(),
     content: @Composable (T) -> Unit,
 ) {
     AnimatedContent(
         targetState = value,
         // Only appearing and disappearing fade; changes to a shown value update it in place.
         contentKey = { it != null },
-        transitionSpec = { fadeIn() togetherWith fadeOut() },
+        transitionSpec = { transition },
         modifier = modifier,
         label = "FadingIndicator",
     ) { shownValue ->
         if (shownValue != null) content(shownValue)
     }
 }
+
+private fun appearInstantlyThenFadeOut() = ContentTransform(
+    targetContentEnter = EnterTransition.None,
+    initialContentExit = fadeOut(tween(DOUBLE_TAP_FADE_OUT_DURATION_MS)),
+    // Animating the size would clip the indicator while it appears and fades.
+    sizeTransform = null,
+)
 
 @Composable
 private fun DoubleTapSeekIndicator(seek: DoubleTapSeek) {
@@ -246,6 +260,7 @@ private fun IndicatorPill(modifier: Modifier = Modifier, content: @Composable Ro
 
 private const val DOUBLE_TAP_AREA_WIDTH_FRACTION = 0.35f
 private const val DOUBLE_TAP_AREA_ALPHA = 0.2f
+private const val DOUBLE_TAP_FADE_OUT_DURATION_MS = 150
 private const val SEEK_AREA_EDGE_INSET_FRACTION = 0.1f
 internal const val PILL_ALPHA = 0.6f
 private const val LEVEL_TRACK_ALPHA = 0.3f
