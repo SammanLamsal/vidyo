@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 data class VideoItem(val video: VideoFile, val watchStatus: WatchStatus)
 
@@ -32,7 +33,7 @@ sealed interface RecentUiState {
 class RecentViewModel(
     documentTreeRepository: DocumentTreeRepository,
     preferencesRepository: PreferencesRepository,
-    playbackProgressRepository: PlaybackProgressRepository,
+    private val playbackProgressRepository: PlaybackProgressRepository,
     val thumbnailLoader: VideoThumbnailLoader,
 ) : ViewModel() {
 
@@ -56,6 +57,25 @@ class RecentViewModel(
             RecentUiState.Loaded(folderContents.folder.displayName, videos)
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RecentUiState.Loading)
+
+    fun toggleWatched(item: VideoItem) {
+        val uri = item.video.uri
+        viewModelScope.launch {
+            if (item.watchStatus == WatchStatus.Watched) {
+                playbackProgressRepository.markUnwatched(uri)
+            } else {
+                playbackProgressRepository.markWatched(listOf(uri))
+            }
+        }
+    }
+
+    fun markAllAboveWatched(item: VideoItem) {
+        val state = uiState.value as? RecentUiState.Loaded ?: return
+        val urisAbove = state.videos.map { it.video.uri }.takeWhile { it != item.video.uri }
+        viewModelScope.launch {
+            playbackProgressRepository.markWatched(urisAbove)
+        }
+    }
 
     private data class FolderContents(val folder: FolderLocation, val videos: List<VideoFile>)
 

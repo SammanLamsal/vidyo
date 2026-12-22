@@ -3,17 +3,22 @@
     <string name="top_bar_title">vidyo</string>
     <string name="settings">Settings</string>
     <string name="navigate_back">Back</string>
+    <string name="show_more_actions">Show more actions</string>
 
     <string name="tab_browse">Browse</string>
     <string name="tab_recent">Recent</string>
 
     <string name="add_folder">Add folder</string>
+    <string name="remove_folder">Remove folder</string>
     <string name="open_this_folder">Open this folder</string>
     <string name="browse_empty_roots">Add a folder to start browsing your videos.</string>
     <string name="browse_empty_folder">No subfolders here.</string>
 
     <string name="recent_no_folder">Open a folder from Browse to see its videos here.</string>
     <string name="recent_no_videos">No videos in this folder.</string>
+    <string name="mark_as_watched">Mark as watched</string>
+    <string name="mark_as_unwatched">Mark as unwatched</string>
+    <string name="mark_all_above_as_watched">Mark all above as watched</string>
     <string name="watch_status_watched">Watched</string>
     <string name="watch_status_remaining">%1$d%% remaining</string>
 

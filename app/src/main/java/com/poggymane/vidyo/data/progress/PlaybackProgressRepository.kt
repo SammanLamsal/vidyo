@@ -14,4 +14,12 @@ class PlaybackProgressRepository(private val dao: PlaybackProgressDao) {
     suspend fun save(uri: String, positionMs: Long, durationMs: Long) {
         dao.upsert(PlaybackProgress(uri, positionMs, durationMs))
     }
+
+    suspend fun markWatched(uris: List<String>) {
+        dao.upsertAll(uris.map(::finishedProgress))
+    }
+
+    suspend fun markUnwatched(uri: String) {
+        dao.delete(uri)
+    }
 }

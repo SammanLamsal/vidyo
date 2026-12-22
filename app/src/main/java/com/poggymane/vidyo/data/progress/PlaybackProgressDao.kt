@@ -16,4 +16,10 @@ interface PlaybackProgressDao {
 
     @Upsert
     suspend fun upsert(progress: PlaybackProgress)
+
+    @Upsert
+    suspend fun upsertAll(progressList: List<PlaybackProgress>)
+
+    @Query("DELETE FROM playback_progress WHERE uri = :uri")
+    suspend fun delete(uri: String)
 }

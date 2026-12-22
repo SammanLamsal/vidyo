@@ -9,3 +9,8 @@ data class PlaybackProgress(
     val positionMs: Long,
     val durationMs: Long,
 )
+
+/** Progress for a video marked as watched by hand. */
+fun finishedProgress(uri: String): PlaybackProgress =
+    // The real duration is unknown until a video is played, and only the ratio decides the watch status.
+    PlaybackProgress(uri, positionMs = 1, durationMs = 1)

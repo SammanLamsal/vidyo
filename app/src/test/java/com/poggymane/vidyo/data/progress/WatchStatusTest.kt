@@ -60,6 +60,16 @@ class WatchStatusTest {
     }
 
     @Test
+    fun `video marked as watched is watched at any threshold`() {
+        assertEquals(WatchStatus.Watched, watchStatusOf(finishedProgress("video"), watchedThresholdPercent = 100))
+    }
+
+    @Test
+    fun `video marked as watched restarts from the beginning`() {
+        assertEquals(0L, resumePositionMs(finishedProgress("video"), watchedThresholdPercent = 100))
+    }
+
+    @Test
     fun `watched video restarts from the beginning`() {
         assertEquals(0L, resumePositionMs(progress(950), watchedThresholdPercent = 95))
     }

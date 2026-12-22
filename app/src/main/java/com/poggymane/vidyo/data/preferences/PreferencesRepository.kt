@@ -63,6 +63,16 @@ class PreferencesRepository(context: Context) {
         }
     }
 
+    /** Forgets the last opened folder if it is inside the given document tree. */
+    suspend fun clearLastOpenedFolderIn(treeUri: String) {
+        dataStore.edit { stored ->
+            val lastOpenedFolder = stored[LAST_OPENED_FOLDER_KEY]?.let(::decodeFolderOrNull)
+            if (lastOpenedFolder?.treeUri == treeUri) {
+                stored.remove(LAST_OPENED_FOLDER_KEY)
+            }
+        }
+    }
+
     suspend fun setDoubleTapSeekSeconds(seconds: Int) {
         val snappedSeconds = snapToStep(seconds, DOUBLE_TAP_SEEK_STEP)
         dataStore.edit { stored ->

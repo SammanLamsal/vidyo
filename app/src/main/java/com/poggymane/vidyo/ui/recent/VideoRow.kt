@@ -2,7 +2,6 @@ package com.poggymane.vidyo.ui.recent
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,19 +35,43 @@ import androidx.compose.ui.unit.dp
 import com.poggymane.vidyo.R
 import com.poggymane.vidyo.data.progress.WatchStatus
 import com.poggymane.vidyo.data.thumbnail.VideoThumbnailLoader
+import com.poggymane.vidyo.ui.components.LongPressMenuBox
+import com.poggymane.vidyo.ui.components.LongPressMenuItem
 
 @Composable
 fun VideoRow(
     item: VideoItem,
+    hasVideosAbove: Boolean,
     thumbnailLoader: VideoThumbnailLoader,
     onClick: () -> Unit,
+    onToggleWatched: () -> Unit,
+    onMarkAllAboveWatched: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val toggleWatchedLabel = if (item.watchStatus == WatchStatus.Watched) {
+        stringResource(R.string.mark_as_unwatched)
+    } else {
+        stringResource(R.string.mark_as_watched)
+    }
+    val markAllAboveLabel = stringResource(R.string.mark_all_above_as_watched)
+    val menuItems = buildList {
+        add(LongPressMenuItem(toggleWatchedLabel, onToggleWatched))
+        if (hasVideosAbove) {
+            add(LongPressMenuItem(markAllAboveLabel, onMarkAllAboveWatched))
+        }
+    }
+
+    LongPressMenuBox(onClick = onClick, menuItems = menuItems, modifier = modifier) {
+        VideoSummary(item = item, thumbnailLoader = thumbnailLoader)
+    }
+}
+
+@Composable
+private fun VideoSummary(item: VideoItem, thumbnailLoader: VideoThumbnailLoader) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 6.dp),
     ) {
         VideoThumbnail(

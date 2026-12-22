@@ -50,9 +50,17 @@ class BrowseViewModel(
     fun addRoot(treeUri: Uri) {
         viewModelScope.launch {
             val added = documentTreeRepository.addRoot(treeUri)
-            if (added && uiState.value.currentFolder == null) {
-                showPath(emptyList())
+            if (added) {
+                reloadRootsIfShown()
             }
+        }
+    }
+
+    fun removeRoot(root: FolderLocation) {
+        viewModelScope.launch {
+            preferencesRepository.clearLastOpenedFolderIn(root.treeUri)
+            documentTreeRepository.removeRoot(root)
+            reloadRootsIfShown()
         }
     }
 
@@ -60,6 +68,12 @@ class BrowseViewModel(
         val folder = uiState.value.currentFolder ?: return
         viewModelScope.launch {
             preferencesRepository.setLastOpenedFolder(folder)
+        }
+    }
+
+    private fun reloadRootsIfShown() {
+        if (uiState.value.currentFolder == null) {
+            showPath(emptyList())
         }
     }
 

@@ -37,6 +37,8 @@ import com.poggymane.vidyo.R
 import com.poggymane.vidyo.data.storage.FolderLocation
 import com.poggymane.vidyo.ui.components.EmptyMessage
 import com.poggymane.vidyo.ui.components.LoadingIndicator
+import com.poggymane.vidyo.ui.components.LongPressMenuBox
+import com.poggymane.vidyo.ui.components.LongPressMenuItem
 
 @Composable
 fun BrowseScreen(
@@ -61,6 +63,7 @@ fun BrowseScreen(
             FolderList(
                 uiState = uiState,
                 onFolderClick = viewModel::openSubfolder,
+                onRemoveRoot = viewModel::removeRoot,
                 modifier = Modifier.weight(1f),
             )
         }
@@ -116,6 +119,7 @@ private fun FolderPathHeader(path: List<FolderLocation>, onGoUp: () -> Unit) {
 private fun FolderList(
     uiState: BrowseUiState,
     onFolderClick: (FolderLocation) -> Unit,
+    onRemoveRoot: (FolderLocation) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     when {
@@ -133,14 +137,37 @@ private fun FolderList(
             contentPadding = PaddingValues(bottom = FAB_CLEARANCE),
         ) {
             items(uiState.folders, key = { it.treeUri + it.documentId }) { folder ->
-                ListItem(
-                    headlineContent = { Text(folder.displayName) },
-                    leadingContent = { Icon(Icons.Outlined.Folder, contentDescription = null) },
-                    modifier = Modifier.clickable { onFolderClick(folder) },
-                )
+                if (uiState.currentFolder == null) {
+                    RootFolderRow(
+                        folder = folder,
+                        onClick = { onFolderClick(folder) },
+                        onRemove = { onRemoveRoot(folder) },
+                    )
+                } else {
+                    FolderRow(folder = folder, modifier = Modifier.clickable { onFolderClick(folder) })
+                }
             }
         }
     }
+}
+
+@Composable
+private fun RootFolderRow(folder: FolderLocation, onClick: () -> Unit, onRemove: () -> Unit) {
+    LongPressMenuBox(
+        onClick = onClick,
+        menuItems = listOf(LongPressMenuItem(stringResource(R.string.remove_folder), onRemove)),
+    ) {
+        FolderRow(folder = folder)
+    }
+}
+
+@Composable
+private fun FolderRow(folder: FolderLocation, modifier: Modifier = Modifier) {
+    ListItem(
+        headlineContent = { Text(folder.displayName) },
+        leadingContent = { Icon(Icons.Outlined.Folder, contentDescription = null) },
+        modifier = modifier,
+    )
 }
 
 private val FAB_CLEARANCE = 88.dp

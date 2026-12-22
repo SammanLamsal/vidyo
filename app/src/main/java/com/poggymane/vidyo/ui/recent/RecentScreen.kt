@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,6 +37,8 @@ fun RecentScreen(
             state = state,
             thumbnailLoader = viewModel.thumbnailLoader,
             onVideoClick = onVideoClick,
+            onToggleWatched = viewModel::toggleWatched,
+            onMarkAllAboveWatched = viewModel::markAllAboveWatched,
             modifier = modifier,
         )
     }
@@ -47,6 +49,8 @@ private fun FolderVideos(
     state: RecentUiState.Loaded,
     thumbnailLoader: VideoThumbnailLoader,
     onVideoClick: (VideoFile) -> Unit,
+    onToggleWatched: (VideoItem) -> Unit,
+    onMarkAllAboveWatched: (VideoItem) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxSize()) {
@@ -60,11 +64,14 @@ private fun FolderVideos(
             EmptyMessage(text = stringResource(R.string.recent_no_videos))
         } else {
             LazyColumn(contentPadding = PaddingValues(bottom = 8.dp)) {
-                items(state.videos, key = { it.video.uri }) { item ->
+                itemsIndexed(state.videos, key = { _, item -> item.video.uri }) { index, item ->
                     VideoRow(
                         item = item,
+                        hasVideosAbove = index > 0,
                         thumbnailLoader = thumbnailLoader,
                         onClick = { onVideoClick(item.video) },
+                        onToggleWatched = { onToggleWatched(item) },
+                        onMarkAllAboveWatched = { onMarkAllAboveWatched(item) },
                     )
                 }
             }

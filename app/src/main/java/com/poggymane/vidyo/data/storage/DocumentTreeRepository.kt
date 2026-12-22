@@ -30,6 +30,18 @@ class DocumentTreeRepository(private val contentResolver: ContentResolver) {
         }
     }
 
+    /** Gives up access to the root's document tree. No files are deleted. */
+    suspend fun removeRoot(root: FolderLocation) = withContext(Dispatchers.IO) {
+        try {
+            contentResolver.releasePersistableUriPermission(
+                root.treeUri.toUri(),
+                Intent.FLAG_GRANT_READ_URI_PERMISSION,
+            )
+        } catch (_: SecurityException) {
+            // Access was already revoked, so there is nothing left to release.
+        }
+    }
+
     suspend fun listSubfolders(folder: FolderLocation): List<FolderLocation> =
         queryChildren(folder)
             .filter { it.mimeType == Document.MIME_TYPE_DIR }
