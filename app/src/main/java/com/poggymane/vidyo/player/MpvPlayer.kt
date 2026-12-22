@@ -14,6 +14,8 @@ import kotlin.math.roundToLong
 
 data class Track(val id: Int, val title: String?, val language: String?)
 
+data class Chapter(val index: Int, val title: String?, val startSeconds: Double)
+
 data class PlaybackState(
     val positionSeconds: Long = 0,
     val durationSeconds: Double = 0.0,
@@ -22,6 +24,7 @@ data class PlaybackState(
     val subtitleTracks: List<Track> = emptyList(),
     val selectedAudioId: Int? = null,
     val selectedSubtitleId: Int? = null,
+    val chapters: List<Chapter> = emptyList(),
 )
 
 /**
@@ -172,6 +175,7 @@ class MpvPlayer(private val context: Context) : MPVLib.EventObserver {
     override fun eventProperty(property: String) {
         when (property) {
             "track-list" -> _state.update { readTracks(it) }
+            "chapter-list" -> _state.update { it.copy(chapters = readChapters()) }
             AUDIO_ID -> _state.update { it.copy(selectedAudioId = null) }
             SUBTITLE_ID -> _state.update { it.copy(selectedSubtitleId = null) }
             "duration" -> _state.update { it.copy(durationSeconds = 0.0) }
@@ -220,6 +224,7 @@ class MpvPlayer(private val context: Context) : MPVLib.EventObserver {
         MPVLib.observeProperty("duration", MpvFormat.MPV_FORMAT_DOUBLE)
         MPVLib.observeProperty("pause", MpvFormat.MPV_FORMAT_FLAG)
         MPVLib.observeProperty("track-list", MpvFormat.MPV_FORMAT_NONE)
+        MPVLib.observeProperty("chapter-list", MpvFormat.MPV_FORMAT_NONE)
         MPVLib.observeProperty(AUDIO_ID, MpvFormat.MPV_FORMAT_INT64)
         MPVLib.observeProperty(SUBTITLE_ID, MpvFormat.MPV_FORMAT_INT64)
     }
@@ -243,6 +248,19 @@ class MpvPlayer(private val context: Context) : MPVLib.EventObserver {
             }
         }
         return state.copy(audioTracks = audioTracks, subtitleTracks = subtitleTracks)
+    }
+
+    private fun readChapters(): List<Chapter> {
+        val chapters = mutableListOf<Chapter>()
+        val count = MPVLib.getPropertyInt("chapter-list/count") ?: 0
+        for (index in 0 until count) {
+            // The list can change while it is being read, so a vanished entry is skipped.
+            val startSeconds = MPVLib.getPropertyDouble("chapter-list/$index/time") ?: continue
+            val title = MPVLib.getPropertyString("chapter-list/$index/title")
+                ?.takeIf { it.isNotBlank() && it != UNTITLED_MKV_CHAPTER }
+            chapters += Chapter(index, title, startSeconds)
+        }
+        return chapters
     }
 
     /** Points fontconfig (used by libass for subtitles) at Android's system fonts. */
@@ -270,5 +288,8 @@ class MpvPlayer(private val context: Context) : MPVLib.EventObserver {
         const val AUDIO_ID = "current-tracks/audio/id"
         const val SUBTITLE_ID = "current-tracks/sub/id"
         const val DEMUXER_CACHE_BYTES = 64 * 1024 * 1024
+
+        /** The title mpv makes up for Matroska chapters without one. Other formats leave it empty. */
+        const val UNTITLED_MKV_CHAPTER = "(unnamed)"
     }
 }

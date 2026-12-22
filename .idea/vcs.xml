@@ -2,5 +2,18 @@
 <project version="4">
   <component name="VcsDirectoryMappings">
     <mapping directory="" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/buildscripts/deps/dav1d" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/buildscripts/deps/ffmpeg" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/buildscripts/deps/freetype2" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/buildscripts/deps/freetype2/subprojects/dlg" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/buildscripts/deps/libass" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/buildscripts/deps/libplacebo" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/buildscripts/deps/libplacebo/3rdparty/Vulkan-Headers" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/buildscripts/deps/libplacebo/3rdparty/fast_float" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/buildscripts/deps/libplacebo/3rdparty/glad" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/buildscripts/deps/libplacebo/3rdparty/jinja" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/buildscripts/deps/libplacebo/3rdparty/markupsafe" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/buildscripts/deps/libplacebo/demos/3rdparty/nuklear" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/buildscripts/deps/mpv" vcs="Git" />
   </component>
 </project>

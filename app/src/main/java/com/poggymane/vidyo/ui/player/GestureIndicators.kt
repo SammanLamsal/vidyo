@@ -251,5 +251,5 @@ private fun IndicatorPill(modifier: Modifier = Modifier, content: @Composable Ro
 private const val DOUBLE_TAP_AREA_WIDTH_FRACTION = 0.35f
 private const val DOUBLE_TAP_AREA_ALPHA = 0.2f
 private const val SEEK_AREA_EDGE_INSET_FRACTION = 0.1f
-private const val PILL_ALPHA = 0.6f
+internal const val PILL_ALPHA = 0.6f
 private const val LEVEL_TRACK_ALPHA = 0.3f

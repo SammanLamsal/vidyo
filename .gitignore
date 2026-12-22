@@ -19,6 +19,8 @@ local.properties
 .devenv*
 devenv.local.nix
 .android/
+# Android Studio puts signed release builds here, along with their mapping and debug symbols.
+/app/release
 *.apk
 *.apk.idsig
 *.aab
